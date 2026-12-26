@@ -5,23 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jarvis</title>
 <style>
+  * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:24px; text-align:center;
-    background:#030b17; color:#c9f4ff; font-family:system-ui, sans-serif; }
-  #orb { width:180px; height:180px; border-radius:50%; cursor:pointer;
-    border:3px solid #35d6ff; background:radial-gradient(#35d6ff66, transparent 70%);
-    box-shadow:0 0 40px #35d6ff; }
-  .active { animation:pulse .8s infinite alternate; }
-  @keyframes pulse { to { transform:scale(1.12); box-shadow:0 0 80px #35d6ff; } }
-  input { width:min(320px,80vw); padding:12px; border-radius:24px;
-    border:1px solid #35d6ff; background:transparent; color:inherit; }
-  p, a { max-width:80vw; color:#c9f4ff; }
+    align-items:center; justify-content:center; gap:18px; padding:24px;
+    text-align:center; color:#ffe9c2; font-family:Consolas, monospace;
+    background-color:#0c0702;
+    background-image:linear-gradient(#ffb02014 1px, transparent 1px),
+      linear-gradient(90deg, #ffb02014 1px, transparent 1px);
+    background-size:36px 36px; }
+  h1 { margin:0; font-size:28px; letter-spacing:10px;
+    color:#ffb020; text-shadow:0 0 16px #ffb020; }
+  #orb { position:relative; width:170px; height:170px; margin:30px;
+    border:0; border-radius:50%; cursor:pointer;
+    background:radial-gradient(#fff3d6 0 8%, #ffb020 25%, #ff6a0033 55%, transparent 70%); }
+  #orb::before, #orb::after { content:""; position:absolute; border-radius:50%;
+    border:3px solid transparent; animation:spin 6s linear infinite; }
+  #orb::before { inset:-12px; border-top-color:#ffb020; border-bottom-color:#ffb020; }
+  #orb::after { inset:-28px; border:2px dashed #ff7a1a;
+    animation-duration:14s; animation-direction:reverse; }
+  #orb.active { animation:pulse .6s infinite alternate; }
+  #orb.active::before { animation-duration:1s; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes pulse { to { filter:brightness(1.6) drop-shadow(0 0 30px #ffb020); } }
+  p { width:min(460px,100%); margin:0; padding:14px 18px; text-align:left;
+    background:#ffb02012; border-left:3px solid #ffb020; border-radius:6px; }
+  #reply { border-color:#ff7a1a; min-height:52px; }
+  a { color:#ffb020; }
+  input { width:min(460px,100%); padding:14px; font:inherit; color:inherit;
+    background:#1a1005; border:1px solid #ffb020; border-radius:6px; }
 </style>
 </head>
 <body>
+<h1>J.A.R.V.I.S</h1>
 <button id="orb" aria-label="Talk to Jarvis"></button>
-<p id="heard">Tap the circle and speak</p>
-<p id="reply"></p>
+<p id="heard">Tap the core and speak</p>
+<p id="reply">Systems ready.</p>
 <a id="link" target="_blank" rel="noopener"></a>
 <input id="text" placeholder="Or type a command and press Enter">
 
