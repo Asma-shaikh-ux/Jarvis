@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:24px; text-align:center;
+    background:#030b17; color:#c9f4ff; font-family:system-ui, sans-serif; }
+  #orb { width:180px; height:180px; border-radius:50%; cursor:pointer;
+    border:3px solid #35d6ff; background:radial-gradient(#35d6ff66, transparent 70%);
+    box-shadow:0 0 40px #35d6ff; }
+  .active { animation:pulse .8s infinite alternate; }
+  @keyframes pulse { to { transform:scale(1.12); box-shadow:0 0 80px #35d6ff; } }
+  input { width:min(320px,80vw); padding:12px; border-radius:24px;
+    border:1px solid #35d6ff; background:transparent; color:inherit; }
+  p, a { max-width:80vw; color:#c9f4ff; }
+</style>
+</head>
+<body>
+<button id="orb" aria-label="Talk to Jarvis"></button>
+<p id="heard">Tap the circle and speak</p>
+<p id="reply"></p>
+<a id="link" target="_blank" rel="noopener"></a>
+<input id="text" placeholder="Or type a command and press Enter">
+
+<script>
+const $ = id => document.getElementById(id);
+const orb = $('orb');
+
+function speak(message){
+  $('reply').textContent = message;
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(message);
+  voice.onstart = () => orb.classList.add('active');
+  voice.onend = () => orb.classList.remove('active');
+  speechSynthesis.speak(voice);
+}
+
+function openSite(url, label){
+  $('link').href = url;
+  $('link').textContent = 'Open ' + label;
+  window.open(url, '_blank');
+}
+
+function handle(command){
+  const c = command.toLowerCase().trim();
+  $('heard').textContent = 'You: ' + command;
+  $('link').textContent = '';
+
+  if (/\b(hello|hi|hey)\b/.test(c)) speak('Hello. How can I help you?');
+  else if (c.includes('your name')) speak('I am Jarvis, your assistant.');
+  else if (c.includes('time')) speak('It is ' + new Date().toLocaleTimeString());
+  else if (c.includes('date')) speak('Today is ' + new Date().toDateString());
+  else if (c.includes('open youtube')) { openSite('https://youtube.com', 'YouTube'); speak('Opening YouTube'); }
+  else if (c.includes('open google')) { openSite('https://google.com', 'Google'); speak('Opening Google'); }
+  else {
+    const query = c.replace(/^search( for)?\s*/, '');
+    openSite('https://www.google.com/search?q=' + encodeURIComponent(query), 'search results');
+    speak('Here is what I can search for ' + query);
+  }
+}
+
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Recognition) {
+  const mic = new Recognition();
+  mic.lang = 'en-US';
+  mic.onresult = e => handle(e.results[0][0].transcript);
+  mic.onerror = e => $('heard').textContent = 'Mic problem: ' + e.error + '. You can type instead.';
+  mic.onend = () => orb.classList.remove('active');
+  orb.onclick = () => { speechSynthesis.cancel(); orb.classList.add('active'); mic.start(); };
+} else {
+  orb.onclick = () => speak('Voice input is not supported here. Please type instead.');
+}
+
+$('text').onkeydown = e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    handle(e.target.value);
+    e.target.value = '';
+  }
+};
+</script>
+</body>
+</html>
